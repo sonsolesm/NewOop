@@ -1,7 +1,5 @@
 from django.db import models
 
-from items.models import Category
-
 
 class PointType(models.TextChoices):
     CLEAN_POINT = "clean_point", "Punto limpio"

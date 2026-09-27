@@ -28,7 +28,11 @@ class RecyclingPointViewSet(viewsets.ReadOnlyModelViewSet):
         queryset = RecyclingPoint.objects.all()
         category = self.request.query_params.get("category")
         if category:
-            queryset = [p for p in queryset if p.accepts(category)]
+            # Filter in Python (accepted_categories is a plain CSV field),
+            # then re-wrap as a queryset so pagination and detail lookups
+            # keep working normally.
+            matching_ids = [p.id for p in queryset if p.accepts(category)]
+            queryset = queryset.filter(id__in=matching_ids)
         return queryset
 
 
