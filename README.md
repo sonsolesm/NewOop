@@ -1,13 +1,16 @@
 # NewOop
 
+**Give things a new life.**
+
 NewOop helps people decide what to do with things they no longer want.
 You photograph an item — clothing, electronics, furniture — and, based on
 its category and condition, the app tells you whether it's worth trying to
 sell it (and where) or whether you should recycle or donate it, pointing
 you to the nearest suitable location.
 
-This is a personal backend project built to practice Django REST API
-design, clean service boundaries and automated testing.
+This personal project starts with a Django REST API and explores how
+recommendation systems, retrieval and knowledge graphs can support circular
+economy decisions. The AI capabilities below are planned unless marked as implemented.
 
 ## What it does
 
@@ -47,7 +50,7 @@ Two design choices worth calling out:
 
 ## Tech stack
 
-- Python 3 / Django 5 / Django REST Framework
+- Python 3 / Django 4.2–5.0 / Django REST Framework
 - SQLite (default, swappable via `DATABASES` in `settings.py`)
 - Token authentication (DRF's built-in `TokenAuthentication`)
 - Pillow, for image handling
@@ -55,7 +58,7 @@ Two design choices worth calling out:
 ## Getting started
 
 ```bash
-git clone <this-repo-url>
+git clone https://github.com/sonsolesm/NewOop.git
 cd newoop
 
 python3 -m venv venv
@@ -63,7 +66,6 @@ source venv/bin/activate        # Windows: venv\Scripts\activate
 
 pip install -r requirements.txt
 
-python manage.py makemigrations
 python manage.py migrate
 python manage.py seed_recycling_points   # loads a small demo dataset for Madrid
 python manage.py createsuperuser         # optional, for /admin/
@@ -100,20 +102,103 @@ condition, e.g.:
 GET /api/items/3/recommendation/?lat=40.42&lon=-3.70
 ```
 
-## What's next
+## AI and recommendation roadmap
 
-- Replace the mock classifier with a real vision-model call (an LLM vision
-  API is a natural fit, given the interface is already isolated).
-- Real recycling-point data (e.g. Madrid's official open data on "puntos
-  limpios") instead of the small illustrative seed set used here.
-- A guided "walkthrough" mode: a live, camera-based session where the app
-  asks questions as you show it items and produces a summary report at
-  the end — planned as a separate, larger feature once the core flow above
-  is solid.
+The next phase will explore how to rank suitable destinations and explain
+recommendations using evidence. All features in this section are proposed.
+The current engine remains the baseline.
 
-## Notes on scope
+### Recommendation experiments
 
-This was built as a focused, honest demo of backend fundamentals (models,
-REST API, auth, service layering, tests) rather than a finished product —
-the classification step and the recycling-point dataset are both
-explicitly mocked / illustrative, as documented above.
+Compare approaches on a labeled set of item and destination pairs.
+
+| Approach | Planned method |
+|---|---|
+| Baseline | Existing rules for category and condition |
+| Content-based | Match item attributes to facility or platform criteria |
+| Semantic | Compare item descriptions and destination guidance using embeddings |
+| Hybrid | Filter by acceptance and location, then rank eligible options by relevance |
+
+Measure Precision@K, Recall@K and NDCG@K against labeled examples. Record the
+same candidate set and evaluation split for each approach. Include cases
+where no destination accepts the item. Eligibility must be checked before
+ranking so semantic similarity cannot override acceptance rules.
+
+### Retrieval and generation
+
+- Ingest public recycling guidance and facility documents with source, location
+  and update metadata.
+- Split documents into chunks, generate embeddings and store them in PostgreSQL
+  with pgvector.
+- Retrieve relevant passages with location filters and generate answers with
+  source citations. Ask for clarification or report missing evidence when needed.
+- Evaluate retrieval against labeled questions and check whether answers are
+  supported by the retrieved sources.
+
+### Ontology and knowledge graph
+
+Model items, categories, materials, facilities, locations and guidance as
+explicit entities and relationships. For example, a facility accepts a category
+of items and is located in a municipality.
+
+The proposed implementation uses RDF and OWL for the domain model, RDFLib for
+Python integration, SPARQL for queries and SHACL for graph validation. Graph
+queries can identify eligible facilities before ranking.
+
+### Agents and MCP
+
+Introduce an agent that selects domain tools for classification, document
+retrieval, graph queries and nearby facility lookup. Expose selected read-only
+tools through the Model Context Protocol (MCP). A vision model could replace
+the mock classifier and request confirmation when a photo cannot establish
+an item's functional condition.
+
+### Proposed architecture
+
+```mermaid
+flowchart TD
+    U[User photo or question] --> API[Django REST API]
+    API --> C[Item classification]
+    API --> A[Recommendation agent]
+    C --> A
+    A --> R[Document retrieval]
+    A --> G[Knowledge graph queries]
+    A --> F[Facility lookup and ranking]
+    R --> V[PostgreSQL and pgvector]
+    G --> O[RDF and OWL data]
+    F --> D[Facility catalogue]
+    M[MCP server] --> T[Reusable domain tools]
+    T --> R
+    T --> G
+    T --> F
+    A --> E[Recommendation with sources]
+    E --> API
+```
+
+The proposed services will keep retrieval, graph queries and ranking separate
+from the API views. Docker can support a reproducible local environment.
+An interactive demo and cloud deployment are future goals.
+
+### Implementation checklist
+
+- [ ] Collect public guidance and label recommendation examples
+- [ ] Evaluate the rule-based baseline
+- [ ] Add content-based and semantic ranking
+- [ ] Implement embeddings and retrieval with source citations
+- [ ] Model the ontology and validate graph data
+- [ ] Connect graph queries and ranking to the agent
+- [ ] Add MCP tools and vision classification
+- [ ] Publish evaluation results and a reproducible demo
+
+## Future ideas
+
+A guided walkthrough could let users show several items in a camera session,
+answer follow-up questions and receive a summary report. This is a separate
+future feature.
+
+## Project scope
+
+The current classifier is deterministic and mocked. Its confidence score is
+illustrative. The seeded recycling-point catalogue is a small Madrid demo
+dataset. The current recommendations use explicit rules. The planned models,
+retrieval pipeline and knowledge graph are not yet implemented.
