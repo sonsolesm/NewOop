@@ -1,6 +1,7 @@
 import io
 
 from django.contrib.auth import get_user_model
+from django.core.files.uploadedfile import SimpleUploadedFile
 from django.urls import reverse
 from PIL import Image
 from rest_framework import status
@@ -16,9 +17,7 @@ def make_fake_photo(name="test.png", color=(255, 0, 0)):
     """Build an in-memory PNG so tests don't need real image fixtures."""
     buffer = io.BytesIO()
     Image.new("RGB", (10, 10), color=color).save(buffer, format="PNG")
-    buffer.seek(0)
-    buffer.name = name
-    return buffer
+    return SimpleUploadedFile(name, buffer.getvalue(), content_type="image/png")
 
 
 class ClassificationServiceTests(APITestCase):
