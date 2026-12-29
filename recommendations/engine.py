@@ -8,6 +8,8 @@ one, explicit rules are easier to reason about, test and explain to a user
 than a black-box classifier would be.
 """
 
+from __future__ import annotations
+
 from dataclasses import dataclass, field
 
 from items.models import Category, Condition
