@@ -1,6 +1,6 @@
-# EcoSnap
+# NewOop
 
-EcoSnap helps people decide what to do with things they no longer want.
+NewOop helps people decide what to do with things they no longer want.
 You photograph an item — clothing, electronics, furniture — and, based on
 its category and condition, the app tells you whether it's worth trying to
 sell it (and where) or whether you should recycle or donate it, pointing
@@ -56,7 +56,7 @@ Two design choices worth calling out:
 
 ```bash
 git clone <this-repo-url>
-cd ecosnap
+cd newoop
 
 python3 -m venv venv
 source venv/bin/activate        # Windows: venv\Scripts\activate

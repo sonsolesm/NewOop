@@ -1,7 +1,7 @@
 """
-Django settings for the EcoSnap project.
+Django settings for the NewOop project.
 
-EcoSnap helps users decide what to do with items they no longer need:
+NewOop helps users decide what to do with items they no longer need:
 photograph an item, get an (currently mocked) assessment of its category
 and condition, and receive a recommendation to either sell it on a
 second-hand platform or take it to the nearest recycling point.
@@ -47,7 +47,7 @@ MIDDLEWARE = [
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
 
-ROOT_URLCONF = "ecosnap.urls"
+ROOT_URLCONF = "newoop.urls"
 
 TEMPLATES = [
     {
@@ -65,7 +65,7 @@ TEMPLATES = [
     },
 ]
 
-WSGI_APPLICATION = "ecosnap.wsgi.application"
+WSGI_APPLICATION = "newoop.wsgi.application"
 
 DATABASES = {
     "default": {
